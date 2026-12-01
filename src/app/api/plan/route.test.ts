@@ -292,4 +292,43 @@ describe('Plan API Route Handler', () => {
     expect(warnSpy).toHaveBeenCalled();
     warnSpy.mockRestore();
   });
+
+  it('parses valid Gemini plan JSON even when wrapped in markdown code fences', async () => {
+    process.env.GEMINI_API_KEY = 'valid_test_key';
+    const sampleExposure = calculateDailyExposure(
+      householdProfileToExposureProfile(DEFAULT_HOUSEHOLD_PROFILE, 280, 115)
+    );
+    const sampleValidPlan = generateFallbackPlan({
+      cityName: 'Delhi',
+      profile: DEFAULT_HOUSEHOLD_PROFILE,
+      exposure: sampleExposure,
+      bestWindow: {
+        ...validPayload.bestWindow,
+        averagePm25: 60,
+        reasoning: ['Afternoon wind'],
+        isSafe: false,
+      },
+      worstWindow: {
+        ...validPayload.worstWindow,
+        averagePm25: 190,
+        reasoning: ['Morning inversion'],
+        isSafe: false,
+      },
+    });
+    mockGenerateContent.mockResolvedValueOnce({
+      text: `\`\`\`json\n${JSON.stringify(sampleValidPlan)}\n\`\`\``,
+    });
+
+    const req = new NextRequest('http://localhost:3000/api/plan', {
+      method: 'POST',
+      body: JSON.stringify(validPayload),
+      headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '127.0.0.1' },
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.source).toBe('gemini_personalized');
+    expect(data.plan.headline).toBe(sampleValidPlan.headline);
+  });
 });

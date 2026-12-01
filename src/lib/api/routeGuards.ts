@@ -149,6 +149,19 @@ export async function callGeminiWithTimeout(
 }
 
 /**
+ * Parses JSON returned from Gemini, stripping optional Markdown code fences.
+ */
+export function parseJsonFromGemini(rawText: string | undefined): unknown {
+  const trimmed = rawText?.trim() || '{}';
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    const cleaned = trimmed.replace(/^```(?:json)?\s*|\s*```$/gi, '').trim();
+    return JSON.parse(cleaned);
+  }
+}
+
+/**
  * Logs Gemini errors using only message and HTTP status to prevent key or payload leaks.
  */
 export function logSanitizedGeminiError(label: string, error: unknown): void {

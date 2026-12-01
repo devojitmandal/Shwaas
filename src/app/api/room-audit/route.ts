@@ -9,6 +9,7 @@ import {
   parseGuardedJsonRequest,
   hasConfiguredGeminiKey,
   callGeminiWithTimeout,
+  parseJsonFromGemini,
   logSanitizedGeminiError,
 } from '@/lib/api/routeGuards';
 
@@ -128,14 +129,7 @@ SCHEMA:
       })
     );
 
-    const rawText = response.text?.trim() || '{}';
-    let parsedJson: unknown;
-    try {
-      parsedJson = JSON.parse(rawText);
-    } catch {
-      const cleaned = rawText.replace(/```json\n?|\n?```/g, '').trim();
-      parsedJson = JSON.parse(cleaned);
-    }
+    const parsedJson = parseJsonFromGemini(response.text);
 
     const visionResult = roomAuditVisionSchema.safeParse(parsedJson);
     if (!visionResult.success) {

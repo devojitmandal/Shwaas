@@ -8,6 +8,7 @@ import {
   parseGuardedJsonRequest,
   hasConfiguredGeminiKey,
   callGeminiWithTimeout,
+  parseJsonFromGemini,
   logSanitizedGeminiError,
 } from '@/lib/api/routeGuards';
 
@@ -188,8 +189,7 @@ REQUIRED JSON STRUCTURE:
       })
     );
 
-    const responseText = response.text?.trim() || '';
-    const parsedJson = JSON.parse(responseText);
+    const parsedJson = parseJsonFromGemini(response.text);
 
     const validation = planResponseSchema.safeParse(parsedJson);
     if (!validation.success) {
