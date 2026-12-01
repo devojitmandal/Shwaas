@@ -100,7 +100,7 @@ export default function ActivityLedgerItem({
           type="button"
           onClick={() => onRemove(item.id)}
           aria-label={`Remove ${item.name}`}
-          className="p-2 text-slate-500 hover:text-rose-600 transition-colors rounded-lg focus-visible:ring-2 focus-visible:ring-rose-500"
+          className="min-h-[44px] min-w-[44px] p-2 text-slate-600 hover:text-rose-700 transition-colors rounded-lg flex items-center justify-center focus-visible:ring-2 focus-visible:ring-rose-500"
         >
           <Trash2 className="w-4 h-4" />
         </button>

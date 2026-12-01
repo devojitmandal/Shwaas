@@ -20,7 +20,7 @@ export default function HourlyChart({
 
   if (!hourly || hourly.length === 0) {
     return (
-      <div className="p-8 text-center bg-white rounded-2xl border border-slate-200 text-sm text-slate-500">
+      <div className="p-8 text-center bg-white rounded-2xl border border-slate-200 text-sm text-slate-600">
         No hourly forecast records available for this location.
       </div>
     );
@@ -44,13 +44,13 @@ export default function HourlyChart({
           >
             24-Hour Smog Progression & Inversion Cycle
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-sm text-slate-600 mt-0.5">
             Hourly National AQI forecast indicating nocturnal inversions and afternoon dispersion.
           </p>
         </div>
 
         {/* Legend */}
-        <div className="flex items-center gap-3 text-[11px] text-slate-500">
+        <div className="flex items-center gap-3 text-xs text-slate-600">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-teal-800" aria-hidden="true" />
             <span>Optimal Window</span>
@@ -128,7 +128,7 @@ export default function HourlyChart({
                 </div>
 
                 {/* Time Label */}
-                <span className="mt-2 text-[10px] font-mono text-slate-400 group-hover:text-slate-900 group-focus:text-slate-900 truncate">
+                <span className="mt-2 text-xs font-mono text-slate-600 group-hover:text-slate-900 group-focus:text-slate-900 truncate">
                   {formatHour(point.time)}
                 </span>
               </div>
@@ -138,7 +138,7 @@ export default function HourlyChart({
       </div>
 
       {/* Screen-reader accessible alternative table */}
-      <details className="mt-4 text-xs text-slate-500">
+      <details className="mt-4 text-sm text-slate-600">
         <summary className="cursor-pointer font-medium hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-teal-800">
           View hourly forecast data as text table
         </summary>

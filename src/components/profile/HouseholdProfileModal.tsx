@@ -89,16 +89,17 @@ export default function HouseholdProfileModal({
               <h2 id="modal-title" className="text-lg font-serif font-bold text-slate-900">
                 Household & Vulnerability Profile
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 Calibrates exposure calculations to your family&apos;s daily routine.
               </p>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
+            className="min-h-[44px] min-w-[44px] p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-colors flex items-center justify-center focus-visible:ring-2 focus-visible:ring-teal-700"
           >
             <X className="w-5 h-5" />
           </button>
@@ -126,9 +127,10 @@ export default function HouseholdProfileModal({
                 min="0"
                 max="20"
                 value={formData.numKids}
-                onChange={(e) =>
-                  setFormData({ ...formData, numKids: parseInt(e.target.value) || 0 })
-                }
+                onChange={(e) => {
+                  const parsed = Number.parseInt(e.target.value, 10);
+                  setFormData({ ...formData, numKids: Number.isFinite(parsed) ? parsed : 0 });
+                }}
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-teal-700 focus:border-teal-700"
               />
               {errors.numKids && <p className="text-xs text-rose-600 mt-1">{errors.numKids}</p>}
@@ -144,9 +146,10 @@ export default function HouseholdProfileModal({
                 min="0"
                 max="20"
                 value={formData.numElderly}
-                onChange={(e) =>
-                  setFormData({ ...formData, numElderly: parseInt(e.target.value) || 0 })
-                }
+                onChange={(e) => {
+                  const parsed = Number.parseInt(e.target.value, 10);
+                  setFormData({ ...formData, numElderly: Number.isFinite(parsed) ? parsed : 0 });
+                }}
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-teal-700 focus:border-teal-700"
               />
               {errors.numElderly && <p className="text-xs text-rose-600 mt-1">{errors.numElderly}</p>}
@@ -187,9 +190,10 @@ export default function HouseholdProfileModal({
                 min="0"
                 max="24"
                 value={formData.outdoorHours}
-                onChange={(e) =>
-                  setFormData({ ...formData, outdoorHours: parseFloat(e.target.value) || 0 })
-                }
+                onChange={(e) => {
+                  const parsed = Number.parseFloat(e.target.value);
+                  setFormData({ ...formData, outdoorHours: Number.isFinite(parsed) ? parsed : 0 });
+                }}
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 focus:ring-2 focus:ring-teal-700 focus:border-teal-700"
               />
               {errors.outdoorHours && <p className="text-xs text-rose-600 mt-1">{errors.outdoorHours}</p>}
@@ -242,7 +246,7 @@ export default function HouseholdProfileModal({
                 <span className="block text-xs font-semibold text-slate-900">
                   Air Purifier / Box-Fan Filter
                 </span>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-xs text-slate-600">
                   Do you have a HEPA cleaner or a DIY box-fan with MERV 13?
                 </span>
               </div>
@@ -275,7 +279,7 @@ export default function HouseholdProfileModal({
                 <span className="block text-xs font-semibold text-slate-900">
                   Respirator / Mask Availability
                 </span>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-xs text-slate-600">
                   Type of face mask currently worn outdoors.
                 </span>
               </div>

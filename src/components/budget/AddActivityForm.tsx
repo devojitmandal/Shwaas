@@ -52,7 +52,10 @@ export default function AddActivityForm({
           min="5"
           max="300"
           value={duration}
-          onChange={(e) => onDurationChange(parseInt(e.target.value) || 15)}
+          onChange={(e) => {
+            const parsed = Number.parseInt(e.target.value, 10);
+            onDurationChange(Number.isFinite(parsed) ? parsed : 15);
+          }}
           className="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900 focus-visible:ring-2 focus-visible:ring-teal-700"
         />
       </div>
@@ -78,7 +81,10 @@ export default function AddActivityForm({
         <select
           id="new-act-hour"
           value={hour}
-          onChange={(e) => onHourChange(parseInt(e.target.value) || 13)}
+          onChange={(e) => {
+            const parsed = Number.parseInt(e.target.value, 10);
+            onHourChange(Number.isFinite(parsed) ? parsed : 13);
+          }}
           className="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl bg-white text-slate-900 focus-visible:ring-2 focus-visible:ring-teal-700"
         >
           <option value="8">Morning (08:00 AM)</option>

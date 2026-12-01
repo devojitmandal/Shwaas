@@ -143,8 +143,13 @@ export default function LocationSearch({
             onFocus={() => {
               if (suggestions.length > 0) setIsOpen(true);
             }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                setIsOpen(false);
+              }
+            }}
             placeholder={`Current: ${currentCity} — type to switch city...`}
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-700 focus:border-teal-700 shadow-2xs transition-all"
+            className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-teal-700 focus:border-teal-700 shadow-2xs transition-all"
           />
         </div>
 
@@ -189,10 +194,10 @@ export default function LocationSearch({
                 <MapPin className="w-3.5 h-3.5 text-teal-800 shrink-0" />
                 <span className="font-medium text-slate-900">{item.name}</span>
                 {item.admin1 && (
-                  <span className="text-slate-500 text-[11px]">{item.admin1}</span>
+                  <span className="text-slate-600 text-xs">{item.admin1}</span>
                 )}
               </div>
-              <span className="text-[10px] text-slate-400 uppercase tracking-wider font-mono">
+              <span className="text-xs text-slate-600 uppercase tracking-wider font-mono">
                 {item.country}
               </span>
             </li>
@@ -201,8 +206,8 @@ export default function LocationSearch({
       )}
 
       {/* Quick metro selector chips */}
-      <div className="mt-2.5 flex items-center flex-wrap gap-1.5 text-xs text-slate-500">
-        <span className="text-[11px] font-medium text-slate-400">Smog hotspots:</span>
+      <div className="mt-2.5 flex items-center flex-wrap gap-1.5 text-xs text-slate-600">
+        <span className="text-xs font-medium text-slate-600">Smog hotspots:</span>
         {DEFAULT_INDIAN_METROS.map((metro) => (
           <button
             key={metro.name}
