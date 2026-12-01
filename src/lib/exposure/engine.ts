@@ -100,6 +100,10 @@ export interface IndoorMassBalanceResult {
 
 export const DEFAULT_ROOM_VOLUME_M3 = DEFAULT_ROOM_AREA_SQM * DEFAULT_CEILING_HEIGHT_M;
 
+function finiteOr(value: number, fallback: number): number {
+  return Number.isFinite(value) ? value : fallback;
+}
+
 /**
  * Computes steady-state indoor PM2.5 concentration (µg/m³) via single-zone mass balance:
  * C_in = (P * AER * C_out + S / V) / (AER + k_dep + CADR / V)
@@ -111,10 +115,13 @@ export function computeSteadyStateIndoorConcentration(
   cadrM3H = 0,
   roomVolumeM3 = DEFAULT_ROOM_VOLUME_M3
 ): number {
-  const safeVolume = Math.max(1, roomVolumeM3);
-  const totalRemoval = aer + SURFACE_DEPOSITION_RATE_PER_H + cadrM3H / safeVolume;
-  const numerator =
-    PARTICLE_PENETRATION_EFFICIENCY * aer * Math.max(0, cOut) + sourceEmissionUgH / safeVolume;
+  const safeCout = Math.max(0, finiteOr(cOut, 0));
+  const safeAer = Math.max(0, finiteOr(aer, 0.65));
+  const safeSource = Math.max(0, finiteOr(sourceEmissionUgH, 0));
+  const safeCadr = Math.max(0, finiteOr(cadrM3H, 0));
+  const safeVolume = Math.max(1, finiteOr(roomVolumeM3, DEFAULT_ROOM_VOLUME_M3));
+  const totalRemoval = safeAer + SURFACE_DEPOSITION_RATE_PER_H + safeCadr / safeVolume;
+  const numerator = PARTICLE_PENETRATION_EFFICIENCY * safeAer * safeCout + safeSource / safeVolume;
   return Math.max(1, numerator / totalRemoval);
 }
 
@@ -304,11 +311,12 @@ export interface WhatIfScenarioResult {
  * @returns Inhaled particulate mass intake (µg), baseline exposure dose (µg·h/m³), and health risk tier
  */
 export function calculateDailyExposure(profile: ExposureProfile): ExposureResult {
-  const naqiInfo = getNaqiCategory(profile.currentAqi);
-  const cOut = Math.max(0, profile.pm25Concentration);
+  const safeAqi = Math.max(0, finiteOr(profile.currentAqi, 0));
+  const naqiInfo = getNaqiCategory(safeAqi);
+  const cOut = Math.max(0, finiteOr(profile.pm25Concentration, 0));
 
   // Outdoor activity calculation
-  const outdoorHours = Math.max(0, Math.min(24, profile.timeOutdoorsHours));
+  const outdoorHours = Math.max(0, Math.min(24, finiteOr(profile.timeOutdoorsHours, 0)));
   const fit = profile.maskFit || 'typical_fit';
   const maskPen = MASK_PENETRATION_FACTORS[profile.maskType || 'none']?.[fit] ?? 1.0;
 

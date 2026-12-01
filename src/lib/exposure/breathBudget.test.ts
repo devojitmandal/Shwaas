@@ -39,6 +39,31 @@ describe('Scientifically Grounded Breath Budget Calculator', () => {
     expect(budget.netPointsSpent).toBeGreaterThan(0);
   });
 
+  it('guards against NaN durationMinutes, scheduledHour, and currentPm25', () => {
+    const budget = calculateBreathBudget({
+      currentAqi: 200,
+      currentPm25: Number.NaN,
+      hourlyPm25Forecast: [],
+      hasPurifier: false,
+      maskType: 'none',
+      activities: [
+        {
+          id: 'nan-act',
+          name: 'Corrupted Entry',
+          timeOfDay: '12:00',
+          scheduledHour: Number.NaN,
+          durationMinutes: Number.NaN,
+          intensity: 'moderate_commute',
+        },
+      ],
+    });
+
+    expect(Number.isFinite(budget.totalInhaledMassUg)).toBe(true);
+    expect(Number.isFinite(budget.netPointsSpent)).toBe(true);
+    expect(budget.items[0].inhaledMassUg).toBe(0);
+    expect(budget.items[0].scheduledHour).toBe(12);
+  });
+
   it('proves that rescheduling an activity to a cleaner forecast hour reduces inhaled mass', () => {
     // 8 AM commute (PM2.5 = 220)
     const morningCommute = calculateBreathBudget({

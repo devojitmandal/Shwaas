@@ -112,19 +112,23 @@ export interface CalculateBudgetParams {
  */
 export function calculateBreathBudget(params: CalculateBudgetParams): BreathBudgetResult {
   const { currentPm25, hourlyPm25Forecast = [], activities } = params;
+  const safeCurrentPm25 = Number.isFinite(currentPm25) ? currentPm25 : 0;
 
   let totalInhaledMass = 0;
   let totalAvoidedMass = 0;
   const items: BudgetActivityItemResult[] = [];
 
   activities.forEach((act) => {
-    const hours = Math.max(0, act.durationMinutes / 60);
+    const durationMinutes = Number.isFinite(act.durationMinutes) ? Math.max(0, act.durationMinutes) : 0;
+    const hours = durationMinutes / 60;
     // Retrieve forecast PM2.5 for this scheduled hour, fallback to currentPm25
-    const hourIdx = Math.max(0, Math.min(23, act.scheduledHour ?? 12));
+    const rawHour = Number.isFinite(act.scheduledHour) ? Math.round(act.scheduledHour) : 12;
+    const hourIdx = Math.max(0, Math.min(23, rawHour));
+    const forecastPm25 = hourlyPm25Forecast[hourIdx];
     const ambientPm25 =
-      hourlyPm25Forecast.length > hourIdx
-        ? Math.max(5, hourlyPm25Forecast[hourIdx])
-        : Math.max(5, currentPm25);
+      hourlyPm25Forecast.length > hourIdx && Number.isFinite(forecastPm25)
+        ? Math.max(5, forecastPm25)
+        : Math.max(5, safeCurrentPm25);
 
     const breathingRate = BREATHING_RATES[act.intensity] ?? BREATHING_RATES.moderate_commute;
 
@@ -327,15 +331,18 @@ export function calculateMemberBudget(params: MemberBudgetParams): MemberBudgetR
   const activeCommute: CommuteType = whatIfOverrides.commuteType ?? commuteType;
   const isShifted: boolean = whatIfOverrides.shiftedWindow ?? false;
 
-  const hoursOut = Math.max(0, Math.min(24, outdoorHours));
+  const safeCurrentPm25 = Number.isFinite(currentPm25) ? currentPm25 : 0;
+  const safeOutdoorHours = Number.isFinite(outdoorHours) ? outdoorHours : 0;
+  const hoursOut = Math.max(0, Math.min(24, safeOutdoorHours));
   const hoursIn = Math.max(0, 24 - hoursOut);
 
   // Scheduled outdoor ambient PM2.5 (13:00 for afternoon vs 08:00 morning peak)
   const outdoorHourIdx = isShifted ? 13 : 8;
+  const forecastVal = hourlyPm25Forecast[outdoorHourIdx];
   const ambientOutdoorPm25 =
-    hourlyPm25Forecast.length > outdoorHourIdx
-      ? Math.max(5, hourlyPm25Forecast[outdoorHourIdx])
-      : Math.max(5, isShifted ? currentPm25 * 0.65 : currentPm25);
+    hourlyPm25Forecast.length > outdoorHourIdx && Number.isFinite(forecastVal)
+      ? Math.max(5, forecastVal)
+      : Math.max(5, isShifted ? safeCurrentPm25 * 0.65 : safeCurrentPm25);
 
   // Mask penetration factor (accounting for typical 15-20% seal leakage for N95)
   const maskPen = MASK_PENETRATION_FACTORS[activeMask]?.['typical_fit'] ?? 1.0;
@@ -352,7 +359,7 @@ export function calculateMemberBudget(params: MemberBudgetParams): MemberBudgetR
 
   // Indoor steady-state concentration via single-zone mass balance
   const indoorBalance = calculateIndoorMassBalance(
-    Math.max(5, currentPm25),
+    Math.max(5, safeCurrentPm25),
     {
       roomAreaSqM: 16,
       ceilingHeightM: 2.8,
@@ -367,7 +374,9 @@ export function calculateMemberBudget(params: MemberBudgetParams): MemberBudgetR
   const totalInhaledMass = outdoorInhaledMass + indoorInhaledMass;
 
   // Unmitigated baseline counterfactual (open commute, morning trap, no mask, no purifier)
-  const baselineOutdoorConc = Math.max(5, hourlyPm25Forecast[8] ?? currentPm25) * (commuteType === 'two_wheeler' ? 1.35 : 1.1);
+  const baselineForecast = hourlyPm25Forecast[8];
+  const baselinePm25 = Number.isFinite(baselineForecast) ? baselineForecast : safeCurrentPm25;
+  const baselineOutdoorConc = Math.max(5, baselinePm25) * (commuteType === 'two_wheeler' ? 1.35 : 1.1);
   const unmitigatedOutdoorMass = hoursOut * baselineOutdoorConc * rates.active;
   const unmitigatedIndoorMass = hoursIn * indoorBalance.unmitigatedIndoorConcentration * rates.sedentary;
   const totalUnmitigatedMass = unmitigatedOutdoorMass + unmitigatedIndoorMass;

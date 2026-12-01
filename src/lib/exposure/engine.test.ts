@@ -112,5 +112,14 @@ describe('Scientifically Accurate Deterministic Exposure Engine', () => {
     });
     expect(extremePollution.healthRiskTier).toBe('Critical Emergency');
     expect(extremePollution.totalInhaledMassUg).toBeGreaterThan(500);
+
+    const nanInput = calculateDailyExposure({
+      ...baseProfile,
+      currentAqi: Number.NaN,
+      pm25Concentration: Number.NaN,
+      timeOutdoorsHours: Number.NaN,
+    });
+    expect(Number.isFinite(nanInput.totalInhaledMassUg)).toBe(true);
+    expect(Number.isFinite(nanInput.indoorConcentration)).toBe(true);
   });
 });
