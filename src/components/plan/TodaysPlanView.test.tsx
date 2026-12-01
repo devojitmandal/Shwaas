@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import TodaysPlanView from './TodaysPlanView';
 import { generateFallbackPlan } from '@/lib/plan/planSchema';
 import { DEFAULT_HOUSEHOLD_PROFILE } from '@/lib/validation/profileSchema';
@@ -72,5 +72,32 @@ describe('TodaysPlanView Component', () => {
 
     expect(screen.getByText('Rule-based plan')).toBeInTheDocument();
     expect(screen.queryByText('Gemini 3.8 + Deterministic Engine')).not.toBeInTheDocument();
+  });
+
+  it('shows an inline status message instead of window.alert when speechSynthesis is unsupported', () => {
+    const originalSpeech = window.speechSynthesis;
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: undefined,
+      configurable: true,
+    });
+    const prevProp = 'speechSynthesis' in window;
+    if (prevProp) {
+      Reflect.deleteProperty(window, 'speechSynthesis');
+    }
+
+    render(<TodaysPlanView plan={mockPlan} source="deterministic_engine_fallback" />);
+    fireEvent.click(screen.getByRole('button', { name: /read plan aloud/i }));
+
+    expect(alertSpy).not.toHaveBeenCalled();
+    expect(screen.getByRole('status')).toHaveTextContent(/speech synthesis is not supported/i);
+
+    alertSpy.mockRestore();
+    if (originalSpeech !== undefined) {
+      Object.defineProperty(window, 'speechSynthesis', {
+        value: originalSpeech,
+        configurable: true,
+      });
+    }
   });
 });

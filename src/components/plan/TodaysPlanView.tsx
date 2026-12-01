@@ -27,6 +27,7 @@ export default function TodaysPlanView({
   source,
 }: TodaysPlanViewProps) {
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speechNotice, setSpeechNotice] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -38,9 +39,10 @@ export default function TodaysPlanView({
 
   const handleToggleReadAloud = () => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      alert('Speech synthesis is not supported on this browser.');
+      setSpeechNotice('Speech synthesis is not supported on this browser.');
       return;
     }
+    setSpeechNotice(null);
 
     if (isSpeaking) {
       window.speechSynthesis.cancel();
@@ -135,6 +137,15 @@ export default function TodaysPlanView({
             )}
           </div>
         </div>
+
+        {speechNotice && (
+          <div
+            role="status"
+            className="p-3.5 rounded-xl bg-slate-100 border border-slate-300 text-sm text-slate-800"
+          >
+            {speechNotice}
+          </div>
+        )}
 
         {/* Sensitive Group Alert Banner */}
         {plan.sensitiveGroupGuidance && (
